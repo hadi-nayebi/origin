@@ -67,15 +67,25 @@ export function splitShellSegments(body) {
       continue;
     }
     const pair = body.slice(index, index + 2);
-    const operator = ["&&", "||"].includes(pair)
+    const newline = character === "\n" || character === "\r";
+    const standaloneAmpersand =
+      character === "&" &&
+      pair !== "&&" &&
+      body[index - 1] !== ">" &&
+      body[index - 1] !== "<" &&
+      body[index + 1] !== ">";
+    const operator = ["&&", "||", "|&"].includes(pair)
       ? pair
-      : ["|", ";"].includes(character)
-        ? character
-        : null;
+      : newline
+        ? "\n"
+        : character === "|" || character === ";" || standaloneAmpersand
+          ? character
+          : null;
     if (!operator) continue;
     segments.push(body.slice(start, index).trim());
     operators.push(operator);
-    index += operator.length - 1;
+    if (character === "\r" && body[index + 1] === "\n") index += 1;
+    else index += operator.length - 1;
     start = index + 1;
   }
   segments.push(body.slice(start).trim());
@@ -110,7 +120,7 @@ export function classifyCommand(command) {
           : null,
     };
   });
-  const overall = split.operators.includes("|")
+  const overall = split.operators.some((operator) => operator === "|" || operator === "|&")
     ? "pipeline"
     : split.operators.length
       ? "chain"

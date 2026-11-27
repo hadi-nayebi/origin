@@ -37,6 +37,57 @@ test("missing purpose is denied, corrected retry abstains, and commands never ex
   assert.equal(valid.stderr, "");
 });
 
+test("purpose-optional policy evaluates every newline and background executable", () => {
+  const gitOnly = {
+    version: 1,
+    revision: "test-git-only",
+    purposeOptionalShapes: [],
+    purposeOptionalExecutables: ["git"],
+  };
+  for (const value of ["git status\nrm -rf .", "git status & rm -rf ."]) {
+    const result = evaluate(event(value), gitOnly);
+    assert.equal(result.output.hookSpecificOutput.permissionDecision, "deny");
+    assert.equal(result.transaction.classification.overall, "chain");
+    assert.deepEqual(
+      result.transaction.classification.segments.map((segment) => segment.executable),
+      ["git", "rm"],
+    );
+    assert.equal(result.transaction.reason, "missing-purpose");
+  }
+
+  const fullyReviewed = evaluate(event("git status\r\nprintf ok"), {
+    ...gitOnly,
+    revision: "test-reviewed-list",
+    purposeOptionalExecutables: ["git", "printf"],
+  });
+  assert.equal(fullyReviewed.output, null);
+  assert.deepEqual(fullyReviewed.transaction.classification.operators, ["\n"]);
+  assert.equal(fullyReviewed.transaction.reason, "valid-purpose-optional");
+});
+
+test("pipe-and is a pipeline while ampersands in redirections stay within one command", () => {
+  const piped = classifyCommand("printf x |& sed s/x/y/");
+  assert.equal(piped.overall, "pipeline");
+  assert.deepEqual(piped.operators, ["|&"]);
+  assert.deepEqual(
+    piped.segments.map((segment) => segment.executable),
+    ["printf", "sed"],
+  );
+
+  for (const command of ["printf x >out 2>&1", "printf x &>out", "printf x &>>out"]) {
+    const redirected = classifyCommand(command);
+    assert.ok(redirected.valid);
+    assert.equal(redirected.overall, "command");
+    assert.deepEqual(redirected.operators, []);
+    assert.equal(redirected.segments.length, 1);
+  }
+
+  const quotedNewline = classifyCommand("printf 'a\nb'");
+  assert.ok(quotedNewline.valid);
+  assert.equal(quotedNewline.overall, "command");
+  assert.deepEqual(quotedNewline.operators, []);
+});
+
 test("exact heading, size, control characters and actual command are checked", () => {
   assert.ok(validPurpose(command));
   for (const size of [20, 240]) assert.ok(validPurpose(`# Purpose: ${"x".repeat(size)}\ntrue`));

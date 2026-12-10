@@ -42,6 +42,37 @@ function commandBody(command) {
     .trim();
 }
 
+function hasUnclassifiedExecution(body) {
+  let singleQuoted = false;
+  let doubleQuoted = false;
+  let escaped = false;
+  for (let index = 0; index < body.length; index += 1) {
+    const character = body[index];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (character === "\\" && !singleQuoted) {
+      escaped = true;
+      continue;
+    }
+    if (character === "'" && !doubleQuoted) {
+      singleQuoted = !singleQuoted;
+      continue;
+    }
+    if (singleQuoted) continue;
+    if (character === '"') {
+      doubleQuoted = !doubleQuoted;
+      continue;
+    }
+    if (character === "`") return true;
+    const pair = body.slice(index, index + 2);
+    if (pair === "$(" && body[index + 2] !== "(") return true;
+    if (!doubleQuoted && (pair === "<(" || pair === ">(")) return true;
+  }
+  return false;
+}
+
 export function splitShellSegments(body) {
   const segments = [];
   const operators = [];
@@ -99,6 +130,7 @@ function unquote(value) {
 export function classifyCommand(command) {
   const body = commandBody(command);
   const split = splitShellSegments(body);
+  const unclassifiedExecution = hasUnclassifiedExecution(body);
   const tooManySegments = split.segments.length > MAX_SEGMENTS;
   const boundedSegments = split.segments.slice(0, MAX_SEGMENTS);
   const parts = boundedSegments.map((segment) => {
@@ -130,6 +162,7 @@ export function classifyCommand(command) {
     shape: `${overall}:${parts.map((part) => part.family).join("+") || "empty"}`,
     operators: split.operators.slice(0, MAX_SEGMENTS - 1),
     segments: parts,
+    unclassifiedExecution,
     valid:
       Boolean(body) &&
       split.balanced &&
@@ -169,6 +202,7 @@ export function evaluate(input, policy = loadPolicy()) {
   const purposeValid = validPurpose(command);
   const purposeOptional =
     classification.valid &&
+    !classification.unclassifiedExecution &&
     (policy.purposeOptionalShapes.includes(classification.shape) ||
       (classification.segments.length > 0 &&
         classification.segments.every((part) =>

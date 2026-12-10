@@ -7,17 +7,16 @@ revision it actually exercised.
 
 ## Shell-purpose nested-execution repair — December 10, 2026
 
-The draft shell-purpose plugin at exact source revision
-`39c7d49dd20e151c6bcf16084c02870041f56027` marks command substitution, backticks and process
-substitution as unclassified inner execution. Reviewed shape or executable policy therefore cannot
-omit the purpose header for those forms; an explicit valid purpose can still pass the ordinary shape
-checks. Regression coverage includes executable and exact-shape exceptions, all three nested forms,
-and the explained-command path.
+The draft shell-purpose plugin at exact source revision `39c7d49dd20e151c6bcf16084c02870041f56027`
+marks command substitution, backticks and process substitution as unclassified inner execution.
+Reviewed shape or executable policy therefore cannot omit the purpose header for those forms; an
+explicit valid purpose can still pass the ordinary shape checks. Regression coverage includes
+executable and exact-shape exceptions, all three nested forms, and the explained-command path.
 
-[Workflow run 48552296004](https://github.com/hadi-nayebi/origin/actions/runs/48552296004)
-passed `npm run check` on Windows, macOS and Ubuntu. Ubuntu reported 165 runtime tests (164 pass,
-one environment-dependent skip), four voice tests, 14 UI tests, build, isolated production smoke,
-and development/production browser acceptance. The run is red only at the inherited production
+[Workflow run 48552296004](https://github.com/hadi-nayebi/origin/actions/runs/48552296004) passed
+`npm run check` on Windows, macOS and Ubuntu. Ubuntu reported 165 runtime tests (164 pass, one
+environment-dependent skip), four voice tests, 14 UI tests, build, isolated production smoke, and
+development/production browser acceptance. The run is red only at the inherited production
 dependency audit: five vulnerabilities (one moderate, three high, one critical). This change does
 not modify dependencies or the lockfile. Authenticated host behavior and personal installation
 remain **NOT TESTED**.

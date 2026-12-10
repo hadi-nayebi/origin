@@ -83,6 +83,15 @@ test("purpose-optional policy requires classified coverage of nested executables
     assert.equal(result.transaction.reason, "missing-purpose");
   }
 
+  const shapeReviewed = evaluate(event("printf '%s' \"$(rm -rf .)\""), {
+    version: 1,
+    revision: "test-command-shape",
+    purposeOptionalShapes: ["command:command"],
+    purposeOptionalExecutables: [],
+  });
+  assert.equal(shapeReviewed.output.hookSpecificOutput.permissionDecision, "deny");
+  assert.equal(shapeReviewed.transaction.reason, "missing-purpose");
+
   const explained = evaluate(
     event(`# Purpose: ${purpose}\nprintf '%s' \"$(git status --short)\"`),
     printfOnly,

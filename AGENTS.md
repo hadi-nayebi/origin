@@ -112,6 +112,7 @@ The independently removable `shell-purpose` plugin adds friction before native B
 default, begin the command field with `# Purpose: ` and a concrete 20–240-character purpose, then
 the command on following lines. Lifecycle hooks restore guidance; PreToolUse enforces and records
 the shape in a bounded ignored local journal. Command-family candidates never promote themselves:
-only reviewed tracked policy may make an exact shape or every executable purpose-optional. That
-exception removes only the comment requirement; it never overrides shape validation or owner
+only reviewed tracked policy may make an exact shape or every executable purpose-optional. Shell
+forms with inner execution that the bounded classifier does not enumerate cannot use that exception.
+The exception removes only the comment requirement; it never overrides shape validation or owner
 authority. See the plugin's AGENTS.md and README.

@@ -5,8 +5,9 @@ execution. The default adapter is a leading `# Purpose: ` command comment contai
 code points after trimming, followed by a nonempty command. Reviewed tracked policy may make an
 exact shape or every executable in a command purpose-optional; observations never change that
 policy. Command substitution, backticks and process substitution are unclassified nested execution
-and cannot use purpose-optional policy until their inner executables are classified. Do not invent an extra native tool field. Lifecycle voices restore this rule at startup,
-resume, clear, compact, user turns and subagent start. The synchronous Bash hook enforces shape, not
+and cannot use purpose-optional policy until their inner executables are classified. Do not invent
+an extra native tool field. Lifecycle voices restore this rule at startup, resume, clear, compact,
+user turns and subagent start. The synchronous Bash hook enforces shape, not
 truth, authorization or semantic adequacy. Valid calls abstain; they never override owner authority.
 No command execution, persistent external calls. Every Bash validation transaction appends bounded
 ignored state under `.origin/shell-purpose/data.json`: exact purpose text, a command digest,

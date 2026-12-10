@@ -24,7 +24,10 @@ every executable purpose-optional.
 
 Before policy evaluation, the hook classifies a single command, `cd`, a `.codex/plugins/` location,
 a chain, or a pipeline. It preserves quoted operators, requires balanced quoting and rejects empty
-segments or a `cd` without a target. Classification is evidence about shape, not semantic intent.
+segments or a `cd` without a target. Command substitution, backticks and process substitution can
+launch inner executables that this bounded classifier does not enumerate, so commands containing
+those forms cannot use a purpose-optional policy entry; a valid purpose header may still proceed.
+Classification is evidence about shape, not semantic intent.
 
 ## State and governed learning
 

@@ -65,6 +65,33 @@ test("purpose-optional policy evaluates every newline and background executable"
   assert.equal(fullyReviewed.transaction.reason, "valid-purpose-optional");
 });
 
+test("purpose-optional policy requires classified coverage of nested executables", () => {
+  const printfOnly = {
+    version: 1,
+    revision: "test-printf-only",
+    purposeOptionalShapes: [],
+    purposeOptionalExecutables: ["printf"],
+  };
+  for (const value of [
+    "printf '%s' \"$(rm -rf .)\"",
+    "printf '%s' `rm -rf .`",
+    "printf '%s' <(rm -rf .)",
+  ]) {
+    const result = evaluate(event(value), printfOnly);
+    assert.equal(result.output.hookSpecificOutput.permissionDecision, "deny");
+    assert.equal(result.transaction.classification.unclassifiedExecution, true);
+    assert.equal(result.transaction.reason, "missing-purpose");
+  }
+
+  const explained = evaluate(
+    event(`# Purpose: ${purpose}\nprintf '%s' \"$(git status --short)\"`),
+    printfOnly,
+  );
+  assert.equal(explained.output, null);
+  assert.equal(explained.transaction.classification.unclassifiedExecution, true);
+  assert.equal(explained.transaction.reason, "valid-observed-shape");
+});
+
 test("pipe-and is a pipeline while ampersands in redirections stay within one command", () => {
   const piped = classifyCommand("printf x |& sed s/x/y/");
   assert.equal(piped.overall, "pipeline");
@@ -131,6 +158,7 @@ test("command families distinguish cd, plugin locations, chains and pipelines", 
     shape: "cd:cd",
     operators: [],
     segments: [{ family: "cd", executable: "cd", target: "path with spaces" }],
+    unclassifiedExecution: false,
     valid: true,
   });
   const mixed = classifyCommand(

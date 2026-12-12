@@ -19,6 +19,8 @@ export const STATE_VERSION = 1;
 export const MAX_TRANSACTIONS = 256;
 export const MAX_CANDIDATES = 128;
 export const MAX_STATE_BYTES = 1_000_000;
+export const EXACT_SHAPE_PATTERN =
+  /^v2:(?:command|cd|plugin-location|chain|pipeline):(?:command|cd|plugin-location)(?:\+(?:command|cd|plugin-location)){0,31}:[0-9a-f]{64}$/;
 
 const sleepBuffer = new Int32Array(new SharedArrayBuffer(4));
 
@@ -45,7 +47,9 @@ export function loadPolicy(path = new URL("./policy.json", import.meta.url)) {
     typeof policy.revision !== "string" ||
     !Array.isArray(policy.purposeOptionalShapes) ||
     !Array.isArray(policy.purposeOptionalExecutables) ||
-    !policy.purposeOptionalShapes.every((value) => typeof value === "string") ||
+    !policy.purposeOptionalShapes.every(
+      (value) => typeof value === "string" && EXACT_SHAPE_PATTERN.test(value),
+    ) ||
     !policy.purposeOptionalExecutables.every((value) => typeof value === "string")
   )
     throw new Error("Invalid shell-purpose policy");

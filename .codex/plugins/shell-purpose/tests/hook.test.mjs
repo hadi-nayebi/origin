@@ -169,7 +169,9 @@ test("command families distinguish cd, plugin locations, chains and pipelines", 
   assert.match(cd.shape, /^v2:cd:cd:[0-9a-f]{64}$/);
   assert.doesNotMatch(cd.shape, /path with spaces/);
   assert.deepEqual(cd.operators, []);
-  assert.deepEqual(cd.segments, [{ family: "cd", executable: "cd", target: "path with spaces" }]);
+  assert.deepEqual(cd.segments, [
+    { family: "cd", executable: "cd", target: "path with spaces" },
+  ]);
   assert.equal(cd.unclassifiedExecution, false);
   assert.equal(cd.valid, true);
   const mixed = classifyCommand(
@@ -267,6 +269,7 @@ test("tracked shape policy rejects legacy broad identifiers", () => {
     assert.throws(() => loadPolicy(policyPath), /Invalid shell-purpose policy/);
   }
 });
+
 test("lifecycle events restore bounded owned voices, including compact and resume", () => {
   for (const source of ["startup", "resume", "clear", "compact"]) {
     const result = JSON.parse(
@@ -304,7 +307,10 @@ test("every Bash validation records bounded evidence without storing the command
   assert.equal(data.sequence, 1);
   assert.equal(data.transactions[0].purpose, purpose);
   assert.equal(data.transactions[0].purposeTruncated, false);
-  assert.equal(data.transactions[0].classification.shape, "command:command");
+  assert.match(
+    data.transactions[0].classification.shape,
+    /^v2:command:command:[0-9a-f]{64}$/,
+  );
   assert.match(data.transactions[0].commandDigest, /^[a-f0-9]{64}$/);
   assert.doesNotMatch(JSON.stringify(data), /git status --short/);
   assert.equal(data.candidates.executables.git.observations, 1);

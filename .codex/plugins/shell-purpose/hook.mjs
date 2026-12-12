@@ -157,9 +157,10 @@ export function classifyCommand(command) {
     : split.operators.length
       ? "chain"
       : (parts[0]?.family ?? "command");
+  const familyShape = parts.map((part) => part.family).join("+") || "empty";
   return {
     overall,
-    shape: `${overall}:${parts.map((part) => part.family).join("+") || "empty"}`,
+    shape: `v2:${overall}:${familyShape}:${commandDigest(body)}`,
     operators: split.operators.slice(0, MAX_SEGMENTS - 1),
     segments: parts,
     unclassifiedExecution,

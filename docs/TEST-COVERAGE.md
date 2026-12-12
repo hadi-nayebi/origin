@@ -11,9 +11,9 @@ The draft shell-purpose plugin at exact implementation revision
 `b481243504621e90ff79ceedfccfd39fc83a22d9` replaces family-topology-only policy keys with versioned
 exact shape identifiers. Each identifier contains bounded family metadata plus SHA-256 of the
 normalized command body after removing the optional purpose header; raw command text is not stored.
-A reviewed shape now applies only to that exact normalized body. A neighboring command with the
-same family topology remains purpose-required, and legacy broad entries such as `command:command`
-are rejected when tracked policy loads.
+A reviewed shape now applies only to that exact normalized body. A neighboring command with the same
+family topology remains purpose-required, and legacy broad entries such as `command:command` are
+rejected when tracked policy loads.
 
 Focused regression coverage proves exact-body reuse, neighboring-body denial, purpose-header
 stability, digest-only privacy, legacy-policy rejection, malformed-command denial, and preservation

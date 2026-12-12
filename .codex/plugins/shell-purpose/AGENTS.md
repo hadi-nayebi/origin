@@ -5,7 +5,8 @@ execution. The default adapter is a leading `# Purpose: ` command comment contai
 code points after trimming, followed by a nonempty command. Reviewed tracked policy may make one
 versioned exact normalized command-body shape identifier or every executable in a command
 purpose-optional; observations never change that policy. Exact shape identifiers retain bounded
-family metadata plus a SHA-256 digest, never raw command text; legacy family-only entries fail closed. Command substitution, backticks and process substitution are unclassified nested execution
+family metadata plus a SHA-256 digest, never raw command text; legacy family-only entries fail
+closed. Command substitution, backticks and process substitution are unclassified nested execution
 and cannot use purpose-optional policy until their inner executables are classified. Do not invent
 an extra native tool field. Lifecycle voices restore this rule at startup, resume, clear, compact,
 user turns and subagent start. The synchronous Bash hook enforces shape, not truth, authorization or

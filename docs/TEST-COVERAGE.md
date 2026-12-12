@@ -8,7 +8,7 @@ revision it actually exercised.
 ## Shell-purpose exact-shape isolation — December 12, 2026
 
 The draft shell-purpose plugin at exact implementation revision
-`937217d9659fd7ad0b6ca5b1271706c152e491ce` replaces family-topology-only policy keys with versioned
+`b481243504621e90ff79ceedfccfd39fc83a22d9` replaces family-topology-only policy keys with versioned
 exact shape identifiers. Each identifier contains bounded family metadata plus SHA-256 of the
 normalized command body after removing the optional purpose header; raw command text is not stored.
 A reviewed shape now applies only to that exact normalized body. A neighboring command with the

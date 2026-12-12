@@ -5,6 +5,39 @@ This is a coverage record, not a release-wide acceptance certificate. Last recon
 `ce6b119a21a86beac345d2e596f7151ad4482a87`. Each acceptance result below retains the exact older
 revision it actually exercised.
 
+## Shell-purpose exact-shape isolation — December 12, 2026
+
+The draft shell-purpose plugin at exact implementation revision
+`b481243504621e90ff79ceedfccfd39fc83a22d9` replaces family-topology-only policy keys with versioned
+exact shape identifiers. Each identifier contains bounded family metadata plus SHA-256 of the
+normalized command body after removing the optional purpose header; raw command text is not stored.
+A reviewed shape now applies only to that exact normalized body. A neighboring command with the same
+family topology remains purpose-required, and legacy broad entries such as `command:command` are
+rejected when tracked policy loads.
+
+Focused regression coverage proves exact-body reuse, neighboring-body denial, purpose-header
+stability, digest-only privacy, legacy-policy rejection, malformed-command denial, and preservation
+of the separate executable allowlist. The shipped policy arrays remain empty. These deterministic
+checks do not establish that a reviewed command is safe, that a purpose is truthful, or that a model
+changes behavior usefully. Authenticated host behavior, installation, merge and dependency
+remediation remain **NOT TESTED** or outside this increment.
+
+## Shell-purpose nested-execution repair — December 10, 2026
+
+The draft shell-purpose plugin at exact source revision `39c7d49dd20e151c6bcf16084c02870041f56027`
+marks command substitution, backticks and process substitution as unclassified inner execution.
+Reviewed shape or executable policy therefore cannot omit the purpose header for those forms; an
+explicit valid purpose can still pass the ordinary shape checks. Regression coverage includes
+executable and exact-shape exceptions, all three nested forms, and the explained-command path.
+
+[Workflow run 48552296004](https://github.com/hadi-nayebi/origin/actions/runs/48552296004) passed
+`npm run check` on Windows, macOS and Ubuntu. Ubuntu reported 165 runtime tests (164 pass, one
+environment-dependent skip), four voice tests, 14 UI tests, build, isolated production smoke, and
+development/production browser acceptance. The run is red only at the inherited production
+dependency audit: five vulnerabilities (one moderate, three high, one critical). This change does
+not modify dependencies or the lockfile. Authenticated host behavior and personal installation
+remain **NOT TESTED**.
+
 ## How to read and maintain this record
 
 Keep engineering tests separate from actual newcomer acceptance. **PASS** means the named case was
@@ -359,3 +392,27 @@ voice and 14 UI tests plus lint, formatting, build and production smoke. CI run 
 on this exact candidate revision on Linux, macOS and Windows (workflow Node 22). These are
 engineering results; no fresh released installation or live dashboard delivery pass is claimed for
 this candidate.
+
+## Shell-purpose example — October 9, 2026
+
+Six deterministic Node tests exercise the plugin's actual hook subprocess: missing-purpose denial,
+corrected-call abstention, 20/240 Unicode-character boundaries, unsupported argv rejection,
+lifecycle context at startup/resume/clear/compact and subagent/user entry points, malformed-input
+denial, bounded owned voices and preservation of the existing owner-merge denial. These passed on
+Linux with Node 24.19.0. See the shell-purpose implementation PR for its exact source revision and
+full repository check result. Valid shape does not verify substantive purpose or authorization.
+
+**NOT TESTED:** authenticated CLI hook trust, actual model correction after denial, native lifecycle
+delivery and alternative execution paths. No Codex executable is installed in this build
+environment. This record does not supersede existing newcomer or owner-laptop acceptance pauses.
+
+The October 11 stateful extension adds deterministic cases for `cd`, plugin-location, chained and
+piped classification; versioned bounded journaling without raw command retention; corrupt/legacy
+fail-closed behavior; and sixteen concurrent subprocess writes to one journal. The October 12
+correction verifies the requested governed friction reduction: an exact reviewed shape or every
+executable may become purpose-optional, while missing policy, malformed purpose headers, invalid
+shell shapes and partially allowlisted chains remain denied. A purpose-optional `gh` call is still
+blocked by the independent owner-authority hook. The same suite covers Unicode purposes, quoted
+operators and Windows-style paths. These checks establish parser, policy and local-state behavior
+only. They do not establish that an observed shape is safe, that a purpose is truthful, or that a
+model changes behavior usefully.

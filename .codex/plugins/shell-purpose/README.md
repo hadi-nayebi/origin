@@ -19,8 +19,8 @@ argument. Codex's documented Bash hook supplies `tool_input.command`; adding arb
 fields is not this plugin's capability. A future host adapter can expose a genuine purpose argument.
 The parser accepts a command string or a recognized Bash/sh/zsh argv form with a `-c` option.
 Unsupported forms, out-of-range purposes, malformed headings and empty commands are denied. A
-command without a heading is also denied unless reviewed tracked policy makes its exact shape or
-every executable purpose-optional.
+command without a heading is also denied unless reviewed tracked policy makes its exact normalized
+command-body shape identifier or every executable purpose-optional.
 
 Before policy evaluation, the hook classifies a single command, `cd`, a `.codex/plugins/` location,
 a chain, or a pipeline. It preserves quoted operators, requires balanced quoting and rejects empty
@@ -32,16 +32,21 @@ Classification is evidence about shape, not semantic intent.
 ## State and governed learning
 
 Every native Bash validation records the exact bounded purpose, input shape, decision, timestamp,
-SHA-256 command digest and command-family summary. Raw command text is deliberately not retained.
+SHA-256 command digest, privacy-preserving exact shape identifier and command-family summary. Raw
+command text is deliberately not retained.
 The version 1 schema keeps the newest 256 transactions and at most 128 candidate families,
 executables and shapes. A directory lock plus atomic replacement serializes concurrent hook
 processes. Missing state creates version 1; unreadable, corrupt, legacy or unwritable state blocks
 the call and preserves the existing file.
 
-Observed families, executables and shapes accumulate as candidates. They do not become policy. Only
-a reviewed change to tracked `policy.json` may make an exact shape or every executable in a command
-purpose-optional. The initial policy contains no exceptions. A match removes only the
-purpose-comment requirement; structural validation and every other authority hook still apply.
+Observed families, executables and shapes accumulate as candidates. They do not become policy. Each
+shape identifier combines bounded family metadata with SHA-256 of the normalized command body after
+the optional purpose header is removed; raw command text is not retained. The identifier therefore
+matches only that exact normalized body, not every command with the same family topology. Only a
+reviewed change to tracked `policy.json` may make one versioned exact shape identifier or every
+executable in a command purpose-optional. Legacy family-only shape entries are invalid and fail
+closed. The initial policy contains no exceptions. A match removes only the purpose-comment
+requirement; structural validation and every other authority hook still apply.
 Supplying a malformed `# Purpose:` header never falls through to an exception. `state.schema.json`
 documents the persisted envelope. Delete `.origin/shell-purpose/` when removing this plugin if its
 local evidence is no longer needed.

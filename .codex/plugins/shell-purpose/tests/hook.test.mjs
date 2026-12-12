@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after } from "node:test";
 import { classifyCommand, commandText, evaluate, respond, validPurpose } from "../hook.mjs";
+import { loadPolicy } from "../state.mjs";
 import { renderVoice, voiceIds } from "../voices.mjs";
 const hook = fileURLToPath(new URL("../hook.mjs", import.meta.url));
 const temporary = mkdtempSync(join(tmpdir(), "origin-shell-purpose-"));
@@ -83,10 +84,11 @@ test("purpose-optional policy requires classified coverage of nested executables
     assert.equal(result.transaction.reason, "missing-purpose");
   }
 
-  const shapeReviewed = evaluate(event("printf '%s' \"$(rm -rf .)\""), {
+  const nestedCommand = "printf '%s' \"$(rm -rf .)\"";
+  const shapeReviewed = evaluate(event(nestedCommand), {
     version: 1,
     revision: "test-command-shape",
-    purposeOptionalShapes: ["command:command"],
+    purposeOptionalShapes: [classifyCommand(nestedCommand).shape],
     purposeOptionalExecutables: [],
   });
   assert.equal(shapeReviewed.output.hookSpecificOutput.permissionDecision, "deny");
@@ -162,14 +164,14 @@ test("native command and recognized shell argv shapes are validated", () => {
 });
 
 test("command families distinguish cd, plugin locations, chains and pipelines", () => {
-  assert.deepEqual(classifyCommand(`# Purpose: ${purpose}\ncd -- 'path with spaces'`), {
-    overall: "cd",
-    shape: "cd:cd",
-    operators: [],
-    segments: [{ family: "cd", executable: "cd", target: "path with spaces" }],
-    unclassifiedExecution: false,
-    valid: true,
-  });
+  const cd = classifyCommand(`# Purpose: ${purpose}\ncd -- 'path with spaces'`);
+  assert.equal(cd.overall, "cd");
+  assert.match(cd.shape, /^v2:cd:cd:[0-9a-f]{64}$/);
+  assert.doesNotMatch(cd.shape, /path with spaces/);
+  assert.deepEqual(cd.operators, []);
+  assert.deepEqual(cd.segments, [{ family: "cd", executable: "cd", target: "path with spaces" }]);
+  assert.equal(cd.unclassifiedExecution, false);
+  assert.equal(cd.valid, true);
   const mixed = classifyCommand(
     `# Purpose: ${purpose}\ncd repo && node .codex/plugins/shell-purpose/hook.mjs | sed 's/a|b/c/'`,
   );
@@ -197,14 +199,28 @@ test("reviewed policy can remove purpose friction without weakening shape checks
   assert.equal(missing.output.hookSpecificOutput.permissionDecision, "deny");
   assert.equal(missing.transaction.reason, "missing-purpose");
 
+  const exactCdShape = classifyCommand("cd repo").shape;
   const cdOptional = {
-    purposeOptionalShapes: ["cd:cd"],
+    purposeOptionalShapes: [exactCdShape],
     purposeOptionalExecutables: [],
   };
   const allowedCd = evaluate(event("cd repo"), cdOptional);
   assert.equal(allowedCd.output, null);
   assert.equal(allowedCd.transaction.purpose, null);
   assert.equal(allowedCd.transaction.reason, "valid-purpose-optional");
+  assert.equal(classifyCommand(`# Purpose: ${purpose}\ncd repo`).shape, exactCdShape);
+  assert.doesNotMatch(exactCdShape, /repo/);
+
+  const neighboringCd = evaluate(event("cd another-repo"), cdOptional);
+  assert.equal(neighboringCd.output.hookSpecificOutput.permissionDecision, "deny");
+  assert.equal(neighboringCd.transaction.reason, "missing-purpose");
+  assert.notEqual(neighboringCd.transaction.classification.shape, exactCdShape);
+
+  const legacyBroadShape = evaluate(event("cd repo"), {
+    purposeOptionalShapes: ["cd:cd"],
+    purposeOptionalExecutables: [],
+  });
+  assert.equal(legacyBroadShape.output.hookSpecificOutput.permissionDecision, "deny");
 
   const malformed = evaluate(event("# Purpose: short\ncd repo"), cdOptional);
   assert.equal(malformed.output.hookSpecificOutput.permissionDecision, "deny");
@@ -220,15 +236,37 @@ test("reviewed policy can remove purpose friction without weakening shape checks
       .permissionDecision,
     "deny",
   );
+  const invalidCommand = "printf 'unterminated";
   assert.equal(
-    evaluate(event("printf 'unterminated"), {
-      purposeOptionalShapes: ["command:command"],
+    evaluate(event(invalidCommand), {
+      purposeOptionalShapes: [classifyCommand(invalidCommand).shape],
       purposeOptionalExecutables: [],
     }).output.hookSpecificOutput.permissionDecision,
     "deny",
   );
 });
 
+test("tracked shape policy rejects legacy broad identifiers", () => {
+  const policyPath = join(temporary, "policy-test.json");
+  const exactShape = classifyCommand("printf exact").shape;
+  const writePolicy = (shape) =>
+    writeFileSync(
+      policyPath,
+      JSON.stringify({
+        version: 1,
+        revision: "test-exact-shape",
+        purposeOptionalShapes: [shape],
+        purposeOptionalExecutables: [],
+      }),
+    );
+
+  writePolicy(exactShape);
+  assert.deepEqual(loadPolicy(policyPath).purposeOptionalShapes, [exactShape]);
+  for (const legacy of ["command:command", "v2:command:command:not-a-digest"]) {
+    writePolicy(legacy);
+    assert.throws(() => loadPolicy(policyPath), /Invalid shell-purpose policy/);
+  }
+});
 test("lifecycle events restore bounded owned voices, including compact and resume", () => {
   for (const source of ["startup", "resume", "clear", "compact"]) {
     const result = JSON.parse(

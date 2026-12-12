@@ -40,7 +40,10 @@
       "properties": {
         "families": { "$ref": "#/$defs/candidateMap" },
         "executables": { "$ref": "#/$defs/candidateMap" },
-        "shapes": { "$ref": "#/$defs/candidateMap" }
+        "shapes": {
+          "$ref": "#/$defs/candidateMap",
+          "description": "Versioned family metadata plus SHA-256 of the normalized command body; raw command text is not retained."
+        }
       },
       "additionalProperties": false
     }

@@ -111,8 +111,10 @@ historical failures without publishing private credentials, conversations or voi
 The independently removable `shell-purpose` plugin adds friction before native Bash calls. By
 default, begin the command field with `# Purpose: ` and a concrete 20–240-character purpose, then
 the command on following lines. Lifecycle hooks restore guidance; PreToolUse enforces and records
-the shape in a bounded ignored local journal. Command-family candidates never promote themselves:
-only reviewed tracked policy may make an exact shape or every executable purpose-optional. Shell
-forms with inner execution that the bounded classifier does not enumerate cannot use that exception.
+a privacy-preserving exact shape identifier in a bounded ignored local journal. Command-family
+candidates never promote themselves: only reviewed tracked policy may make one versioned exact
+normalized command-body shape identifier or every executable purpose-optional. Legacy family-only
+shape entries and shell forms with inner execution that the bounded classifier does not enumerate
+cannot use that exception.
 The exception removes only the comment requirement; it never overrides shape validation or owner
 authority. See the plugin's AGENTS.md and README.

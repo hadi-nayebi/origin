@@ -1,6 +1,11 @@
 import { pathToFileURL } from "node:url";
 import { renderVoice } from "./voices.mjs";
-import { commandDigest, loadPolicy, persistTransaction, statePath } from "./state.mjs";
+import {
+  commandDigest,
+  loadPolicy,
+  persistTransaction,
+  statePath,
+} from "./state.mjs";
 
 const PURPOSE_PREFIX = "# Purpose: ";
 const MAX_PURPOSE = 240;
@@ -19,9 +24,12 @@ const UNCLASSIFIED_LAUNCHERS = new Set([
 export function commandText(value) {
   if (typeof value === "string") return value;
   // Codex can report Bash as an executable/argv array. Accept only a recognized -c payload.
-  if (!Array.isArray(value) || !value.every((part) => typeof part === "string")) return null;
+  if (!Array.isArray(value) || !value.every((part) => typeof part === "string"))
+    return null;
   if (!/(?:^|[\/])(?:bash|sh|zsh)$/.test(value[0] ?? "")) return null;
-  const index = value.findIndex((part, i) => i > 0 && /^-[a-z]*c[a-z]*$/.test(part));
+  const index = value.findIndex(
+    (part, i) => i > 0 && /^-[a-z]*c[a-z]*$/.test(part),
+  );
   return index > 0 && index + 1 < value.length ? value[index + 1] : null;
 }
 
@@ -31,7 +39,8 @@ export function validPurpose(command) {
   if (!first.startsWith(PURPOSE_PREFIX)) return false;
   const purpose = first.slice(PURPOSE_PREFIX.length).trim();
   const length = [...purpose].length;
-  if (length < 20 || length > 240 || /[\x00-\x1f\x7f]/.test(purpose)) return false;
+  if (length < 20 || length > 240 || /[\x00-\x1f\x7f]/.test(purpose))
+    return false;
   return rest.some((line) => line.trim() && !line.trimStart().startsWith("#"));
 }
 
@@ -143,9 +152,14 @@ export function classifyCommand(command) {
   const boundedSegments = split.segments.slice(0, MAX_SEGMENTS);
   const parts = boundedSegments.map((segment) => {
     const first = segment.match(/^\s*(?:env\s+)?([^\s]+)/)?.[1] ?? "";
-    const executable = unquote(first).split(/[\\/]/).pop()?.slice(0, MAX_EXECUTABLE) || null;
-    const cd = segment.match(/^\s*cd(?:\s+--)?\s+(?:"([^"]+)"|'([^']+)'|(\S+))/);
-    const pluginLocation = /(?:^|[\s\\/])\.codex[\\/]plugins[\\/]/.test(segment);
+    const executable =
+      unquote(first).split(/[\\/]/).pop()?.slice(0, MAX_EXECUTABLE) || null;
+    const cd = segment.match(
+      /^\s*cd(?:\s+--)?\s+(?:"([^"]+)"|'([^']+)'|(\S+))/,
+    );
+    const pluginLocation = /(?:^|[\s\\/])\.codex[\\/]plugins[\\/]/.test(
+      segment,
+    );
     return {
       family: /^\s*cd(?:\s|$)/.test(segment)
         ? "cd"
@@ -169,7 +183,9 @@ export function classifyCommand(command) {
         (parts[index]?.executable === "find" &&
           /(?:^|\s)-(?:exec|execdir)(?:\s|$)/.test(segment)),
     );
-  const overall = split.operators.some((operator) => operator === "|" || operator === "|&")
+  const overall = split.operators.some(
+    (operator) => operator === "|" || operator === "|&",
+  )
     ? "pipeline"
     : split.operators.length
       ? "chain"
@@ -186,7 +202,9 @@ export function classifyCommand(command) {
       split.balanced &&
       !tooManySegments &&
       boundedSegments.every(Boolean) &&
-      parts.every((part) => part.executable && (part.family !== "cd" || part.target)),
+      parts.every(
+        (part) => part.executable && (part.family !== "cd" || part.target),
+      ),
   };
 }
 
@@ -214,8 +232,12 @@ export function evaluate(input, policy = loadPolicy()) {
   const classification = classifyCommand(command);
   const rawPurpose = purposeText(command);
   const purposeCharacters = rawPurpose === null ? [] : [...rawPurpose];
-  const purpose = rawPurpose === null ? null : purposeCharacters.slice(0, MAX_PURPOSE).join("");
-  const firstLine = typeof command === "string" ? command.split(/\r?\n/, 1)[0] : "";
+  const purpose =
+    rawPurpose === null
+      ? null
+      : purposeCharacters.slice(0, MAX_PURPOSE).join("");
+  const firstLine =
+    typeof command === "string" ? command.split(/\r?\n/, 1)[0] : "";
   const purposeProvided = firstLine.startsWith("# Purpose:");
   const purposeValid = validPurpose(command);
   const purposeOptional =
@@ -226,7 +248,9 @@ export function evaluate(input, policy = loadPolicy()) {
         classification.segments.every((part) =>
           policy.purposeOptionalExecutables.includes(part.executable),
         )));
-  const valid = classification.valid && (purposeValid || (!purposeProvided && purposeOptional));
+  const valid =
+    classification.valid &&
+    (purposeValid || (!purposeProvided && purposeOptional));
   const reason = !classification.valid
     ? "invalid-shape"
     : purposeValid
@@ -272,7 +296,10 @@ function deny(voice = "blocked") {
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   let raw = "";
   for await (const chunk of process.stdin) raw += chunk;
   let result;
@@ -292,4 +319,3 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   if (result) process.stdout.write(JSON.stringify(result));
 }
-

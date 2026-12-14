@@ -5,6 +5,23 @@ This is a coverage record, not a release-wide acceptance certificate. Last recon
 `ce6b119a21a86beac345d2e596f7151ad4482a87`. Each acceptance result below retains the exact older
 revision it actually exercised.
 
+## Shell-purpose launcher fail-closed repair — December 14, 2026
+
+The draft shell-purpose plugin at exact implementation revision
+`25866607ba0a0010e24a2e749c0337ba53134b9f` marks general-purpose launchers and wrappers—`sudo`,
+`command`, `exec`, `xargs`, `env`, shell `-c`, and `find -exec`/`-execdir`—as unclassified inner
+execution. Neither exact-shape nor executable purpose-optional policy can omit the purpose for those
+forms; a valid purpose still follows the ordinary shape path. The tracked policy remains empty.
+
+Focused regressions cover both policy modes for each form and the explicitly purposed path.
+[Workflow run 49294654294](https://github.com/hadi-nayebi/origin/actions/runs/49294654294) passed
+`npm run check` on Windows, macOS and Ubuntu. Ubuntu reported 167 runtime tests (166 pass, one
+environment-dependent skip), four voice tests, 14 UI tests, build, isolated production smoke, and
+development/production browser acceptance. The run is red only afterward at the inherited production
+dependency audit: five vulnerabilities (one moderate, three high, one critical). No dependency,
+lockfile, allowlist, or tracked policy entry changed. Authenticated host behavior, installation,
+merge, and dependency remediation remain **NOT TESTED** or outside this increment.
+
 ## Shell-purpose exact-shape isolation — December 12, 2026
 
 The draft shell-purpose plugin at exact implementation revision

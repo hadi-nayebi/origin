@@ -103,6 +103,53 @@ test("purpose-optional policy requires classified coverage of nested executables
   assert.equal(explained.transaction.reason, "valid-observed-shape");
 });
 
+test("purpose-optional policy fails closed for command launchers and wrappers", () => {
+  for (const value of [
+    "sudo rm -rf .",
+    "command rm -rf .",
+    "exec rm -rf .",
+    "xargs rm",
+    "env git status --short",
+    "bash -lc 'rm -rf .'",
+    "find . -exec rm -rf {} \\;",
+  ]) {
+    const classification = classifyCommand(value);
+    assert.equal(classification.valid, true, value);
+    assert.equal(classification.unclassifiedExecution, true, value);
+    for (const policy of [
+      {
+        version: 1,
+        revision: "test-launcher-shape",
+        purposeOptionalShapes: [classification.shape],
+        purposeOptionalExecutables: [],
+      },
+      {
+        version: 1,
+        revision: "test-launcher-executable",
+        purposeOptionalShapes: [],
+        purposeOptionalExecutables: classification.segments.map(({ executable }) => executable),
+      },
+    ]) {
+      const result = evaluate(event(value), policy);
+      assert.equal(result.output.hookSpecificOutput.permissionDecision, "deny", value);
+      assert.equal(result.transaction.reason, "missing-purpose", value);
+    }
+  }
+
+  const explained = evaluate(
+    event(`# Purpose: ${purpose}\nsudo git status --short`),
+    {
+      version: 1,
+      revision: "test-explained-launcher",
+      purposeOptionalShapes: [],
+      purposeOptionalExecutables: ["sudo"],
+    },
+  );
+  assert.equal(explained.output, null);
+  assert.equal(explained.transaction.classification.unclassifiedExecution, true);
+  assert.equal(explained.transaction.reason, "valid-observed-shape");
+});
+
 test("pipe-and is a pipeline while ampersands in redirections stay within one command", () => {
   const piped = classifyCommand("printf x |& sed s/x/y/");
   assert.equal(piped.overall, "pipeline");
@@ -419,3 +466,4 @@ test("registration preserves authority; valid purpose cannot permit an owner mer
   });
   assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision, "deny");
 });
+

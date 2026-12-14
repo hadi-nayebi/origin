@@ -6,6 +6,15 @@ const PURPOSE_PREFIX = "# Purpose: ";
 const MAX_PURPOSE = 240;
 const MAX_SEGMENTS = 32;
 const MAX_EXECUTABLE = 128;
+const UNCLASSIFIED_LAUNCHERS = new Set([
+  "bash",
+  "command",
+  "exec",
+  "sh",
+  "sudo",
+  "xargs",
+  "zsh",
+]);
 
 export function commandText(value) {
   if (typeof value === "string") return value;
@@ -130,7 +139,6 @@ function unquote(value) {
 export function classifyCommand(command) {
   const body = commandBody(command);
   const split = splitShellSegments(body);
-  const unclassifiedExecution = hasUnclassifiedExecution(body);
   const tooManySegments = split.segments.length > MAX_SEGMENTS;
   const boundedSegments = split.segments.slice(0, MAX_SEGMENTS);
   const parts = boundedSegments.map((segment) => {
@@ -152,6 +160,15 @@ export function classifyCommand(command) {
           : null,
     };
   });
+  const unclassifiedExecution =
+    hasUnclassifiedExecution(body) ||
+    boundedSegments.some(
+      (segment, index) =>
+        UNCLASSIFIED_LAUNCHERS.has(parts[index]?.executable) ||
+        /^\s*env(?:\s|$)/.test(segment) ||
+        (parts[index]?.executable === "find" &&
+          /(?:^|\s)-(?:exec|execdir)(?:\s|$)/.test(segment)),
+    );
   const overall = split.operators.some((operator) => operator === "|" || operator === "|&")
     ? "pipeline"
     : split.operators.length
@@ -275,3 +292,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   if (result) process.stdout.write(JSON.stringify(result));
 }
+

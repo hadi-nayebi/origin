@@ -115,5 +115,6 @@ privacy-preserving exact shape identifier in a bounded ignored local journal. Co
 candidates never promote themselves: only reviewed tracked policy may make one versioned exact
 normalized command-body shape identifier or every executable purpose-optional. Legacy family-only
 shape entries and shell forms with inner execution that the bounded classifier does not enumerate
-cannot use that exception. The exception removes only the comment requirement; it never overrides
+cannot use that exception. General-purpose launchers and wrappers stay purpose-required until the
+classifier can enumerate the command they launch. The exception removes only the comment requirement; it never overrides
 shape validation or owner authority. See the plugin's AGENTS.md and README.

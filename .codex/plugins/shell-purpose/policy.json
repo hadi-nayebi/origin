@@ -1,6 +1,7 @@
 {
   "version": 1,
-  "revision": "2026-12-12-exact-shape-contract",
+  "revision": "2026-12-14-launcher-fail-closed",
   "purposeOptionalShapes": [],
   "purposeOptionalExecutables": []
 }
+
